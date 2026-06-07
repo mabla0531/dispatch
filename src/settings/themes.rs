@@ -146,7 +146,7 @@ fn load_themes() -> Vec<(String, Theme)> {
 pub const DEFAULT_THEME: &str = "catppuccin_macchiato";
 
 pub const CATPPUCCIN_MACCHIATO: Theme = Theme {
-    accent: Color::Rgb(245, 169, 127),
+    accent: Color::Rgb(145, 215, 227),
     green: Color::Rgb(166, 218, 149),
     red: Color::Rgb(237, 135, 150),
     active: Color::Rgb(145, 215, 227),

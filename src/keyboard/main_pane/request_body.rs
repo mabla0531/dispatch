@@ -1,6 +1,8 @@
-use crate::Application;
+use crate::{Application, state::BodyCursor};
 
+use arboard::{Clipboard, Error};
 use crossterm::event::{KeyCode, KeyEvent};
+use log::error;
 
 impl Application {
     pub fn handle_request_body_input(&mut self, event: KeyEvent) {
@@ -148,5 +150,35 @@ impl Application {
             }
             _ => {}
         }
+    }
+
+    pub fn handle_request_body_paste(&mut self) {
+        let mut clipboard = match Clipboard::new() {
+            Ok(cb) => cb,
+            Err(e) => {
+                error!("Failed to create clipboard context: {}", e);
+                return;
+            }
+        };
+
+        let text = match clipboard.get_text() {
+            Ok(t) => t,
+            Err(Error::ContentNotAvailable) => {
+                return;
+            }
+            Err(e) => {
+                error!("Failed to get clipboard content: {}", e);
+                return;
+            }
+        };
+
+        self.main_state
+            .request_body
+            .insert(self.main_state.request_body_cursor.position, &text);
+        self.main_state.request_body_cursor.position += text.len();
+        self.main_state.request_body_cursor.target_character = self
+            .main_state
+            .request_body_cursor
+            .as_char_in_line(&self.main_state.request_body);
     }
 }

@@ -17,8 +17,21 @@ impl Application {
         } else {
             match event.code {
                 KeyCode::Char(' ') if event.modifiers.contains(KeyModifiers::CONTROL) => {
+                    self.editing = false;
                     self.send_request();
                     self.focused_panel = Panel::Main(MainTab::ResponseStatus);
+                }
+                // TODO this is NOT the keybind sent by ghostty, it is probably intercepted and
+                // translated
+                KeyCode::Char('v') | KeyCode::Char('V')
+                    if event.modifiers.contains(KeyModifiers::CONTROL) =>
+                {
+                    match self.focused_panel {
+                        Panel::Main(MainTab::RequestHeaders) => self.handle_request_headers_paste(),
+                        Panel::Main(MainTab::RequestBody) => self.handle_request_body_paste(),
+                        Panel::Url => self.handle_url_paste(),
+                        _ => {}
+                    }
                 }
                 KeyCode::Tab if !self.editing => self.focused_panel.increment(),
                 KeyCode::BackTab if !self.editing => self.focused_panel.decrement(),

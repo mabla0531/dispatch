@@ -2,7 +2,9 @@ use crate::Application;
 use crate::defs::HEADER_AUTOCOMPLETES;
 use crate::{HeaderSection, RequestHeaderFocus};
 
+use arboard::{Clipboard, Error};
 use crossterm::event::{KeyCode, KeyEvent};
+use log::error;
 
 impl Application {
     pub fn handle_request_headers_input(&mut self, event: KeyEvent) {
@@ -163,6 +165,42 @@ impl Application {
             }
 
             _ => {}
+        }
+    }
+
+    pub fn handle_request_headers_paste(&mut self) {
+        let mut clipboard = match Clipboard::new() {
+            Ok(cb) => cb,
+            Err(e) => {
+                error!("Failed to create clipboard context: {}", e);
+                return;
+            }
+        };
+
+        let text = match clipboard.get_text() {
+            Ok(t) => t,
+            Err(Error::ContentNotAvailable) => {
+                return;
+            }
+            Err(e) => {
+                error!("Failed to get clipboard content: {}", e);
+                return;
+            }
+        };
+
+        if let RequestHeaderFocus::Header(header) = self.main_state.current_header
+            && let Some(name) = self.main_state.headers.get_mut(header)
+        {
+            match self.main_state.current_header_section {
+                HeaderSection::Name => name
+                    .0
+                    .insert_str(self.main_state.current_header_cursor, &text),
+                HeaderSection::Value => name
+                    .1
+                    .insert_str(self.main_state.current_header_cursor, &text),
+                _ => {}
+            }
+            self.main_state.current_header_cursor += text.len()
         }
     }
 }

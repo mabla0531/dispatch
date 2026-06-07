@@ -76,11 +76,11 @@ impl Application {
             _ => self.settings.theme.active,
         };
 
-        let url = self.badge(
-            format!("URL: {}", response.meta.url),
-            None,
-            self.settings.theme.base,
-        );
+        let url = vec![
+            Span::from("URL: ").style(Style::default().fg(self.settings.theme.accent)),
+            Span::from(response.meta.url.as_str()),
+            Span::from(" "),
+        ];
 
         let code = self.badge(
             format!("Status Code: {}", response.meta.status),
@@ -88,13 +88,12 @@ impl Application {
             status_color,
         );
 
-        let url_code_line = vec![
-            Line::from_iter([url, vec![Span::from(" ")], code].concat()),
-            Line::from(""),
-        ];
+        let url_code_line = vec![Line::from_iter([url, code].concat()), Line::from("")];
 
         let headers_lines = [
-            vec![Line::from("Headers:")],
+            vec![Line::from(
+                Span::from("Headers:").style(Style::default().fg(self.settings.theme.accent)),
+            )],
             response
                 .meta
                 .headers
@@ -118,7 +117,10 @@ impl Application {
         .concat();
 
         let body_lines = [
-            vec![Line::from(format!("Body{}:", body_icon))],
+            vec![Line::from(
+                Span::from(format!("Body:{}", body_icon))
+                    .style(Style::default().fg(self.settings.theme.accent)),
+            )],
             response
                 .body
                 .lines()
