@@ -12,6 +12,10 @@ use crate::{
 
 impl Application {
     pub fn handle_input(&mut self, event: KeyEvent) {
+        if event.is_release() {
+            return;
+        }
+
         if self.show_main_menu {
             self.handle_main_menu_input(event);
         } else {
